@@ -59,6 +59,24 @@ body{
 
     flex-wrap:wrap;
 
+    position:relative;
+
+    isolation:isolate;
+
+    background-image:linear-gradient(rgba(107,145,61,.72),rgba(107,145,61,.72)),url("assets/yamdevbann.png");
+
+    background-size:cover;
+
+    background-position:center;
+
+}
+
+.hero > *{
+
+    position:relative;
+
+    z-index:1;
+
 }
 
 .logo{
