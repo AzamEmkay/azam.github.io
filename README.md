@@ -25,7 +25,7 @@ Empty categories automatically show an **"under construction"** block.
    - Locally: run a server in this folder (`python -m http.server`) and open
      `http://localhost:8000/admin.html`. (Opening the file directly with
      `file://` won't work — the browser blocks loading the JSON.)
-2. Enter the passphrase. **Default: `greenapple`** — change it at the top of
+2. Enter the passphrase. **Default: `********`** — change it at the top of
    `admin.html` (`const ADMIN_PASS = "..."`). Note this is a convenience lock,
    not real security: no one can publish changes without access to this repo.
 3. Add / edit / reorder projects, categories and your profile. Changes are
