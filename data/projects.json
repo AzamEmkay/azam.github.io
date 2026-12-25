@@ -8,8 +8,8 @@
     "email": "azamemkay127@gmail.com",
     "about": [
       "Hi! I'm Azam \u2014 a designer and indie game developer who likes making things that feel good to look at and fun to use.",
-      "My work spans motion graphics, event branding, posters & logos, racing liveries, and my own games. I enjoy designing gameplay systems, building stylised visuals, and experimenting with unusual ideas.",
-      "Whether it's a full game, a poster for an event, or a livery for a race car \u2014 I'm always up for a new project."
+      "My work spans motion graphics, event branding, posters & logos, packaging and my own games. I enjoy designing gameplay systems, building stylised visuals, and experimenting with unusual ideas.",
+      "Whether it's a full game, a race-event poster, or a broadcast package \u2014 I'm always up for a new project."
     ],
     "stats": [
       { "value": "5+", "label": "years creating" },
@@ -26,47 +26,20 @@
   "categories": [
     {
       "id": "games",
-      "label": "Games",
+      "label": "Game projects",
       "page": "games",
       "icon": "\ud83c\udfae",
-      "blurb": "Full releases, prototypes and game-jam projects \u2014 my own games.",
+      "blurb": "My own games \u2014 full releases, prototypes and game-jam builds.",
       "longBlurb": "Every game I've released, am currently developing, or have made for game jams.",
       "home": true
     },
     {
-      "id": "motion",
-      "label": "Motion Graphics",
-      "page": "design",
-      "icon": "\ud83c\udfac",
-      "blurb": "Animated graphics, title sequences, edits and visual effects.",
-      "longBlurb": "Animated graphics, intros, edits and motion design work.",
-      "home": true
-    },
-    {
-      "id": "events",
-      "label": "Event Graphics",
-      "page": "design",
-      "icon": "\ud83e\udea7",
-      "blurb": "Posters, logos and branding made for events.",
-      "longBlurb": "Posters, logos and identity work created for events.",
-      "home": true
-    },
-    {
-      "id": "liveries",
-      "label": "Car Liveries",
-      "page": "design",
-      "icon": "\ud83c\udfce\ufe0f",
-      "blurb": "Racing and sim-racing liveries, wraps and motorsport graphics.",
-      "longBlurb": "Racing & sim-racing liveries, wraps and motorsport graphics.",
-      "home": true
-    },
-    {
       "id": "design",
-      "label": "Design Works",
+      "label": "Design projects",
       "page": "design",
-      "icon": "\u270f\ufe0f",
-      "blurb": "Logos, illustrations and simple design pieces.",
-      "longBlurb": "Logos, illustrations and assorted simple design pieces.",
+      "icon": "\ud83c\udfa8",
+      "blurb": "Branding, posters, motion graphics, packaging and logos.",
+      "longBlurb": "Branding, event graphics, motion design, packaging and logo work.",
       "home": true
     }
   ],
@@ -87,6 +60,129 @@
         { "label": "Steam", "url": "https://store.steampowered.com/" },
         { "label": "itch.io", "url": "https://itch.io/", "secondary": true }
       ]
+    },
+
+    {
+      "id": "petit-lemans-poster",
+      "category": "design",
+      "title": "Petit Le Mans \u2014 Event Poster",
+      "status": "",
+      "year": "2026",
+      "featured": true,
+      "description": "Illustrated key-art poster for the OC Racing Sim Series 12 Hours of Road Atlanta (Petit Le Mans), with hand-drawn LMP and GT cars attacking the Esses.",
+      "image": "assets/work/petit-lemans.jpg",
+      "media": "",
+      "tags": ["Poster", "Illustration", "Motorsport"],
+      "links": []
+    },
+    {
+      "id": "bathurst-poster",
+      "category": "design",
+      "title": "12 Hours of Bathurst \u2014 Event Poster",
+      "status": "",
+      "year": "2025",
+      "description": "Event poster and key art for the SimSpots 12 Hours of Bathurst, part of the OC Racing Sim Series endurance calendar.",
+      "image": "assets/work/bathurst.jpg",
+      "media": "",
+      "tags": ["Poster", "Event Graphics", "Motorsport"],
+      "links": []
+    },
+    {
+      "id": "broadcast-graphics",
+      "category": "design",
+      "title": "Sim-Racing Broadcast Graphics",
+      "status": "",
+      "year": "2026",
+      "featured": true,
+      "description": "Broadcast motion-graphics packages for the OC Racing Sim Series endurance rounds \u2014 animated intros, logo reveals, track-map flyovers, lower-thirds and on-screen overlays.",
+      "image": "assets/work/broadcast.jpg",
+      "media": "assets/work/petit-lemans-intro.mp4",
+      "tags": ["Motion Graphics", "Broadcast", "After Effects"],
+      "links": []
+    },
+    {
+      "id": "sense",
+      "category": "design",
+      "title": "Sense \u2014 Skincare Branding",
+      "status": "",
+      "year": "2025",
+      "description": "Brand identity and product design for Sense, a natural skincare line \u2014 logo system, packaging and 3D product renders.",
+      "image": "assets/work/sense.jpg",
+      "media": "",
+      "tags": ["Branding", "Packaging", "3D Render"],
+      "links": []
+    },
+    {
+      "id": "elixr",
+      "category": "design",
+      "title": "Elixr \u2014 Energy Drink Branding",
+      "status": "",
+      "year": "2025",
+      "description": "Can design and brand identity for Elixr, a concept energy drink, visualised with moody 3D product renders.",
+      "image": "assets/work/elixr.jpg",
+      "media": "",
+      "tags": ["Branding", "Packaging", "3D Render"],
+      "links": []
+    },
+    {
+      "id": "prep",
+      "category": "design",
+      "title": "PREP \u2014 Brand & Packaging",
+      "status": "",
+      "year": "2025",
+      "description": "Brand identity and packaging for PREP, a meal-prep / fitness food brand \u2014 logo, colour system and packaging mockups.",
+      "image": "assets/work/prep.jpg",
+      "media": "",
+      "tags": ["Branding", "Packaging", "Logo"],
+      "links": []
+    },
+    {
+      "id": "malabar",
+      "category": "design",
+      "title": "Malabar Real Estate \u2014 Brand Identity",
+      "status": "",
+      "year": "2025",
+      "description": "Logo and brand identity for Malabar Real Estate, including primary and secondary marks, a colour palette and type system.",
+      "image": "assets/work/malabar.jpg",
+      "media": "",
+      "tags": ["Logo", "Branding", "Identity"],
+      "links": []
+    },
+    {
+      "id": "northstar",
+      "category": "design",
+      "title": "NorthStar Racing \u2014 Logo",
+      "status": "",
+      "year": "2025",
+      "description": "Logo and identity variations for NorthStar Racing, across light, dark and colour treatments.",
+      "image": "assets/work/northstar.jpg",
+      "media": "",
+      "tags": ["Logo", "Motorsport", "Identity"],
+      "links": []
+    },
+    {
+      "id": "htj",
+      "category": "design",
+      "title": "HTJ \u2014 Travel Logo",
+      "status": "",
+      "year": "2024",
+      "description": "Monogram logo for HTJ, a travel brand, weaving the initials together with an aircraft mark.",
+      "image": "assets/work/htj.jpg",
+      "media": "",
+      "tags": ["Logo", "Branding"],
+      "links": []
+    },
+    {
+      "id": "panthevera",
+      "category": "design",
+      "title": "Panthevera \u2014 Packaging Mockup",
+      "status": "",
+      "year": "2024",
+      "description": "Packaging design and retail-shelf mockup for Panthe Vera, an STH skin-treatment product.",
+      "image": "assets/work/panthevera.jpg",
+      "media": "",
+      "tags": ["Packaging", "Product", "3D Render"],
+      "links": []
     }
   ]
 }

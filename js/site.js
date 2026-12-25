@@ -236,10 +236,82 @@
     if ((p.links || []).length) {
       const lk = el("div", "work-links");
       lk.appendChild(linkButtons(p.links));
+      // external links shouldn't also trigger the lightbox
+      lk.querySelectorAll("a").forEach((a) =>
+        a.addEventListener("click", (e) => e.stopPropagation())
+      );
       body.appendChild(lk);
     }
+
+    // whole card opens a detail lightbox
+    const open = () => openLightbox(p);
+    card.tabIndex = 0;
+    card.setAttribute("role", "button");
+    card.style.cursor = "pointer";
+    card.addEventListener("click", open);
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
+    });
+
     card.appendChild(body);
     return card;
+  }
+
+  /* ---------- lightbox ---------- */
+  let lbEl = null;
+  function closeLightbox() {
+    if (lbEl) { lbEl.remove(); lbEl = null; document.body.style.overflow = ""; }
+  }
+  function openLightbox(p) {
+    closeLightbox();
+    const overlay = el("div", "lightbox");
+    const box = el("div", "lb-box");
+
+    const media = el("div", "lb-media");
+    media.appendChild(embedFor(p));
+    box.appendChild(media);
+
+    const info = el("div", "lb-info");
+    const h = el("h3");
+    h.textContent = (p.title || "untitled").toLowerCase();
+    info.appendChild(h);
+
+    const meta = [];
+    if (hasText(p.status)) meta.push(p.status);
+    if (hasText(p.year)) meta.push(p.year);
+    if (meta.length) {
+      const m = el("div", "lb-meta");
+      m.textContent = meta.join(" \u00B7 ");
+      info.appendChild(m);
+    }
+    if (hasText(p.description)) {
+      const d = el("p");
+      d.textContent = p.description;
+      info.appendChild(d);
+    }
+    if ((p.tags || []).length) info.appendChild(chips(p.tags));
+    if ((p.links || []).length) {
+      const lk = el("div", "lb-links");
+      lk.appendChild(linkButtons(p.links, "btn"));
+      info.appendChild(lk);
+    }
+    box.appendChild(info);
+
+    const close = el("button", "lb-close");
+    close.setAttribute("aria-label", "Close");
+    close.innerHTML = "\u2715";
+    close.addEventListener("click", closeLightbox);
+    box.appendChild(close);
+
+    overlay.appendChild(box);
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) closeLightbox(); });
+    document.addEventListener("keydown", function esc(e) {
+      if (e.key === "Escape") { closeLightbox(); document.removeEventListener("keydown", esc); }
+    });
+
+    document.body.appendChild(overlay);
+    document.body.style.overflow = "hidden";
+    lbEl = overlay;
   }
 
   /* ---------- page renderers ---------- */
@@ -361,16 +433,19 @@
     if (!host) return;
     host.innerHTML = "";
     const cats = (data.categories || []).filter((c) => c.page === "design");
+    const single = cats.length === 1; // page header already names it
     cats.forEach((c) => {
       const section = el("section", "cat-section");
       section.id = c.id;
 
-      const head = el("div", "cat-head");
-      head.innerHTML =
-        "<div><h2>" + esc(c.label.toLowerCase()) + "</h2>" +
-        (hasText(c.longBlurb) ? "<p>" + esc(c.longBlurb) + "</p>" : "") +
-        "</div>";
-      section.appendChild(head);
+      if (!single) {
+        const head = el("div", "cat-head");
+        head.innerHTML =
+          "<div><h2>" + esc(c.label.toLowerCase()) + "</h2>" +
+          (hasText(c.longBlurb) ? "<p>" + esc(c.longBlurb) + "</p>" : "") +
+          "</div>";
+        section.appendChild(head);
+      }
 
       const items = byCategory(data, c.id);
       if (!items.length) {

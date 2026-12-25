@@ -360,6 +360,34 @@ footer .fsocial a{text-decoration:none;color:var(--ink);padding:6px 12px;border:
 footer .fsocial a:hover{background:var(--apple-300);}
 
 /* ======================================================================== */
+/*  LIGHTBOX                                                                  */
+/* ======================================================================== */
+.lightbox{position:fixed;inset:0;z-index:300;background:rgba(24,38,17,.74);
+    display:flex;align-items:center;justify-content:center;padding:24px;animation:fade .15s ease;}
+@keyframes fade{from{opacity:0;}to{opacity:1;}}
+.lb-box{position:relative;max-width:1020px;width:100%;max-height:90vh;overflow:auto;
+    background:var(--card);border:var(--border);border-radius:var(--radius);box-shadow:var(--shadow-lg);
+    display:grid;grid-template-columns:1.25fr 1fr;}
+.lb-media{background:var(--paper-2);border-right:var(--border);
+    display:flex;align-items:center;justify-content:center;min-height:280px;max-height:90vh;overflow:hidden;}
+.lb-media img,.lb-media video,.lb-media iframe{width:100%;max-height:90vh;object-fit:contain;display:block;border:0;}
+.lb-media video,.lb-media iframe{background:#000;aspect-ratio:16/9;}
+.lb-media .ph{font-family:var(--font-display);color:var(--muted);padding:40px;}
+.lb-info{padding:28px;display:flex;flex-direction:column;gap:12px;}
+.lb-info h3{font-size:28px;text-transform:lowercase;}
+.lb-meta{font-family:var(--font-display);color:var(--apple-700);font-weight:600;font-size:14px;}
+.lb-info p{color:var(--ink-soft);}
+.lb-links{margin-top:6px;display:flex;gap:10px;flex-wrap:wrap;}
+.lb-close{position:absolute;top:12px;right:12px;width:40px;height:40px;border:var(--border);
+    border-radius:10px;background:var(--apple);cursor:pointer;font-size:16px;line-height:1;
+    box-shadow:var(--shadow-sm);display:flex;align-items:center;justify-content:center;z-index:2;}
+.lb-close:hover{background:var(--apple-600);transform:translate(-1px,-1px);}
+@media(max-width:760px){
+    .lb-box{grid-template-columns:1fr;}
+    .lb-media{border-right:none;border-bottom:var(--border);}
+}
+
+/* ======================================================================== */
 /*  RESPONSIVE                                                                */
 /* ======================================================================== */
 @media(max-width:860px){
