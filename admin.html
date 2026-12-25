@@ -65,6 +65,13 @@
     .thumb-prev .ph{font-family:var(--font-display);color:var(--muted);font-size:13px;}
     .mediafile{margin-top:8px;}
 
+    .gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:8px;}
+    .gal-item{position:relative;border:2px solid var(--ink);border-radius:9px;overflow:hidden;background:var(--paper-2);aspect-ratio:1/1;}
+    .gal-item img{width:100%;height:100%;object-fit:cover;display:block;}
+    .gal-item .gal-tools{position:absolute;inset:auto 0 0 0;display:flex;justify-content:center;gap:3px;padding:3px;background:rgba(24,38,17,.72);}
+    .gal-item .gal-tools button{border:none;background:var(--card);border-radius:5px;width:22px;height:22px;cursor:pointer;font-size:12px;line-height:1;}
+    .gal-item .gal-tools button:hover{background:var(--apple-300);}
+
     .link-row{display:grid;grid-template-columns:1fr 1.4fr auto auto;gap:8px;margin-bottom:8px;align-items:center;}
     .link-row input{margin-top:0;}
     .stat-row-e,.social-row-e{display:grid;grid-template-columns:1fr 1.4fr auto;gap:8px;margin-bottom:8px;}
@@ -323,7 +330,7 @@
   }
 
   function addProject(catId) {
-    const p = { id: uid(), category: catId, title: "New project", status: "", year: "", featured: false, description: "", image: "", media: "", tags: [], links: [] };
+    const p = { id: uid(), category: catId, title: "New project", status: "", year: "", featured: false, description: "", image: "", media: "", gallery: [], tags: [], links: [] };
     DB.projects.push(p);
     selectedId = p.id;
     save(); renderProjectList(); renderEditor();
@@ -382,7 +389,15 @@
       "<label class='fld' style='margin-top:16px'>video / media URL<span class='hint'>YouTube, Vimeo or a .mp4 link (optional)</span>" +
         "<input type='url' id='f-media' value='" + esc(p.media) + "' placeholder='https://youtube.com/...'></label>" +
 
-      "<div style='font-family:var(--font-display);font-weight:600;font-size:13.5px;margin:6px 0'>links / buttons</div>" +
+      "<div style='font-family:var(--font-display);font-weight:600;font-size:13.5px;margin:14px 0 2px'>gallery <span style='font-weight:400;color:var(--muted);font-size:12px'>&mdash; extra images / gifs (click-through on the site)</span></div>" +
+      "<input type='file' id='f-galfiles' accept='image/*' multiple class='mediafile'>" +
+      "<div class='inline' style='margin:8px 0'><input type='checkbox' id='f-galresize' checked> auto-resize uploads</div>" +
+      "<div class='gal-grid' id='gal-grid'></div>" +
+      "<div class='link-row' style='grid-template-columns:1fr auto;margin-top:10px'>" +
+        "<input type='text' id='f-galpath' placeholder='or add by path/URL — assets/... or https://...'>" +
+        "<button class='btn btn--ghost' id='f-galadd'>+ add</button></div>" +
+
+      "<div style='font-family:var(--font-display);font-weight:600;font-size:13.5px;margin:16px 0 6px'>links / buttons</div>" +
       "<div id='links-box'></div>" +
       "<button class='btn btn--ghost' id='f-addlink' style='margin-top:4px'>+ add link</button>";
 
@@ -403,6 +418,14 @@
 
     document.getElementById("f-imgfile").addEventListener("change", (e) => handleImage(e, p));
     document.getElementById("f-imgclear").addEventListener("click", () => { p.image = ""; document.getElementById("f-image").value = ""; save(); updateImgPrev(); });
+
+    document.getElementById("f-galfiles").addEventListener("change", (e) => handleGalleryFiles(e, p));
+    document.getElementById("f-galadd").addEventListener("click", () => {
+      const inp = document.getElementById("f-galpath"); const v = inp.value.trim();
+      if (!v) return; p.gallery = p.gallery || []; p.gallery.push(v); inp.value = ""; save(); renderGallery(p);
+    });
+    document.getElementById("f-galpath").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); document.getElementById("f-galadd").click(); } });
+    renderGallery(p);
 
     renderLinks(p);
     document.getElementById("f-addlink").addEventListener("click", () => { p.links = p.links || []; p.links.push({ label: "", url: "", secondary: false }); save(); renderLinks(p); });
@@ -479,6 +502,74 @@
     const kb = Math.round(dataUrl.length / 1024);
     if (kb > 1200) toast("Heads up: image is ~" + kb + "KB. Consider a smaller file or a path in assets/.");
     else toast("Image embedded (~" + kb + "KB)");
+  }
+
+  /* ---------- gallery (multiple images / gifs) ---------- */
+  function processImageFile(file, doResize) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (!doResize || file.type === "image/gif") { resolve(reader.result); return; }
+        const img = new Image();
+        img.onload = () => {
+          let { width: w, height: h } = img;
+          const scale = Math.min(1, IMG_MAX / Math.max(w, h));
+          w = Math.round(w * scale); h = Math.round(h * scale);
+          const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+          cv.getContext("2d").drawImage(img, 0, 0, w, h);
+          const type = file.type === "image/png" && hasAlpha(cv) ? "image/png" : "image/jpeg";
+          resolve(cv.toDataURL(type, IMG_QUALITY));
+        };
+        img.onerror = () => resolve(reader.result);
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+  async function handleGalleryFiles(e, p) {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    const doResize = document.getElementById("f-galresize").checked;
+    p.gallery = p.gallery || [];
+    let big = 0;
+    for (const f of files) {
+      const url = await processImageFile(f, doResize);
+      if (url.length / 1024 > 1200) big++;
+      p.gallery.push(url);
+    }
+    e.target.value = "";
+    save(); renderGallery(p);
+    toast(files.length + " image" + (files.length > 1 ? "s" : "") + " added" + (big ? " (" + big + " large — consider assets/ paths)" : ""));
+  }
+  function galSrc(item) { return typeof item === "string" ? item : (item && item.src) || ""; }
+  function renderGallery(p) {
+    const grid = document.getElementById("gal-grid");
+    if (!grid) return;
+    grid.innerHTML = "";
+    const g = p.gallery || [];
+    if (!g.length) {
+      grid.innerHTML = "<p class='empty-note' style='grid-column:1/-1'>No extra images yet. Upload files or add a path above \u2014 they become a click-through gallery on the project.</p>";
+      return;
+    }
+    g.forEach((item, i) => {
+      const cell = document.createElement("div");
+      cell.className = "gal-item";
+      cell.innerHTML =
+        "<img src='" + esc(galSrc(item)) + "' alt=''>" +
+        "<div class='gal-tools'>" +
+          "<button data-mv='-1' title='Move left'>\u2190</button>" +
+          "<button data-mv='1' title='Move right'>\u2192</button>" +
+          "<button data-del='1' title='Remove'>\u2715</button>" +
+        "</div>";
+      cell.querySelector("[data-del]").addEventListener("click", () => { p.gallery.splice(i, 1); save(); renderGallery(p); });
+      cell.querySelectorAll("[data-mv]").forEach((b) => b.addEventListener("click", () => {
+        const j = i + (+b.dataset.mv);
+        if (j < 0 || j >= p.gallery.length) return;
+        const t = p.gallery[i]; p.gallery[i] = p.gallery[j]; p.gallery[j] = t;
+        save(); renderGallery(p);
+      }));
+      grid.appendChild(cell);
+    });
   }
 
   /* ---------- site form ---------- */

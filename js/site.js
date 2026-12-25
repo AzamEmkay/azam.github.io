@@ -98,6 +98,26 @@
     return ph;
   }
 
+  /** Ordered list of media sources for a project: video, cover, then gallery. */
+  function slidesFor(p) {
+    const out = [];
+    if (hasText(p.media)) out.push(p.media);
+    if (hasText(p.image)) out.push(p.image);
+    (p.gallery || []).forEach((g) => {
+      const s = typeof g === "string" ? g : g && g.src;
+      if (hasText(s)) out.push(s);
+    });
+    return out.filter((s, i) => out.indexOf(s) === i);
+  }
+
+  /** Build a DOM node for a single media source (image / gif / video / embed). */
+  function slideNodeFor(src, title, poster) {
+    if (youTubeId(src) || vimeoId(src) || isVideoFile(src)) {
+      return embedFor({ media: src, image: poster, title: title });
+    }
+    return embedFor({ image: src, title: title });
+  }
+
   function thumbNode(p) {
     const t = thumbFor(p);
     const box = el("div", "work-thumb");
@@ -122,6 +142,12 @@
       const play = el("div", "play");
       play.textContent = "\u25B6";
       box.appendChild(play);
+    }
+    const n = slidesFor(p).length;
+    if (n > 1) {
+      const badge = el("div", "thumb-count");
+      badge.innerHTML = '<span class="tc-ico">\u25A3</span>' + n;
+      box.appendChild(badge);
     }
     return box;
   }
@@ -176,6 +202,12 @@
 
     const media = el("div", "show-media");
     media.appendChild(embedFor(p));
+    if (slidesFor(p).length > 1) {
+      const more = el("button", "show-gallery-btn");
+      more.innerHTML = '<span class="tc-ico">\u25A3</span> view gallery (' + slidesFor(p).length + ")";
+      more.addEventListener("click", (e) => { e.stopPropagation(); openLightbox(p); });
+      media.appendChild(more);
+    }
 
     const body = el("div", "show-body");
     if ((p.tags || []).length) body.appendChild(chips(p.tags));
@@ -257,20 +289,75 @@
     return card;
   }
 
-  /* ---------- lightbox ---------- */
+  /* ---------- lightbox (with gallery carousel) ---------- */
   let lbEl = null;
+  let lbKeyHandler = null;
   function closeLightbox() {
+    if (lbKeyHandler) { document.removeEventListener("keydown", lbKeyHandler); lbKeyHandler = null; }
     if (lbEl) { lbEl.remove(); lbEl = null; document.body.style.overflow = ""; }
   }
   function openLightbox(p) {
     closeLightbox();
+    const slides = slidesFor(p);
+    if (!slides.length) slides.push("");
+    const poster = hasText(p.image) ? p.image : "";
+    let idx = 0;
+
     const overlay = el("div", "lightbox");
-    const box = el("div", "lb-box");
+    const box = el("div", "lb-box" + (slides.length > 1 ? " has-gallery" : ""));
 
-    const media = el("div", "lb-media");
-    media.appendChild(embedFor(p));
-    box.appendChild(media);
+    /* --- media stage --- */
+    const stage = el("div", "lb-media");
+    const prev = el("button", "lb-nav lb-prev");
+    prev.setAttribute("aria-label", "Previous");
+    prev.innerHTML = "\u2039";
+    const next = el("button", "lb-nav lb-next");
+    next.setAttribute("aria-label", "Next");
+    next.innerHTML = "\u203A";
+    const counter = el("div", "lb-counter");
 
+    const thumbs = el("div", "lb-thumbs");
+
+    const showSlide = (i) => {
+      idx = (i + slides.length) % slides.length;
+      stage.querySelectorAll(".lb-slide").forEach((n) => n.remove());
+      const slide = el("div", "lb-slide");
+      slide.appendChild(slideNodeFor(slides[idx], p.title, poster));
+      stage.insertBefore(slide, prev);
+      counter.textContent = idx + 1 + " / " + slides.length;
+      thumbs.querySelectorAll(".lb-thumb").forEach((t, j) =>
+        t.classList.toggle("is-active", j === idx)
+      );
+    };
+
+    if (slides.length > 1) {
+      prev.addEventListener("click", (e) => { e.stopPropagation(); showSlide(idx - 1); });
+      next.addEventListener("click", (e) => { e.stopPropagation(); showSlide(idx + 1); });
+      stage.appendChild(prev);
+      stage.appendChild(next);
+      stage.appendChild(counter);
+
+      slides.forEach((src, j) => {
+        const t = el("button", "lb-thumb");
+        const isVid = youTubeId(src) || vimeoId(src) || isVideoFile(src);
+        if (isVid) {
+          const yt = youTubeId(src);
+          if (yt) {
+            const im = el("img"); im.src = "https://img.youtube.com/vi/" + yt + "/default.jpg"; t.appendChild(im);
+          } else if (hasText(poster)) {
+            const im = el("img"); im.src = poster; t.appendChild(im);
+          }
+          const pl = el("span", "lb-thumb-play"); pl.textContent = "\u25B6"; t.appendChild(pl);
+        } else {
+          const im = el("img"); im.src = src; im.alt = ""; im.loading = "lazy"; t.appendChild(im);
+        }
+        t.addEventListener("click", (e) => { e.stopPropagation(); showSlide(j); });
+        thumbs.appendChild(t);
+      });
+    }
+    box.appendChild(stage);
+
+    /* --- info panel --- */
     const info = el("div", "lb-info");
     const h = el("h3");
     h.textContent = (p.title || "untitled").toLowerCase();
@@ -290,6 +377,7 @@
       info.appendChild(d);
     }
     if ((p.tags || []).length) info.appendChild(chips(p.tags));
+    if (slides.length > 1) info.appendChild(thumbs);
     if ((p.links || []).length) {
       const lk = el("div", "lb-links");
       lk.appendChild(linkButtons(p.links, "btn"));
@@ -305,13 +393,17 @@
 
     overlay.appendChild(box);
     overlay.addEventListener("click", (e) => { if (e.target === overlay) closeLightbox(); });
-    document.addEventListener("keydown", function esc(e) {
-      if (e.key === "Escape") { closeLightbox(); document.removeEventListener("keydown", esc); }
-    });
+    lbKeyHandler = (e) => {
+      if (e.key === "Escape") closeLightbox();
+      else if (slides.length > 1 && e.key === "ArrowLeft") showSlide(idx - 1);
+      else if (slides.length > 1 && e.key === "ArrowRight") showSlide(idx + 1);
+    };
+    document.addEventListener("keydown", lbKeyHandler);
 
     document.body.appendChild(overlay);
     document.body.style.overflow = "hidden";
     lbEl = overlay;
+    showSlide(0);
   }
 
   /* ---------- page renderers ---------- */
