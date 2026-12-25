@@ -407,6 +407,16 @@
   }
 
   /* ---------- page renderers ---------- */
+  function getParam(name) {
+    try { return new URLSearchParams(location.search).get(name) || ""; }
+    catch (e) { return ""; }
+  }
+  function catLayout(c) {
+    // new "layout" field wins; fall back to the old "page" field for older data
+    return c.layout || (c.page === "games" ? "showcase" : "grid");
+  }
+  function catHref(c) { return "category.html?cat=" + encodeURIComponent(c.id); }
+
   function byCategory(data, catId) {
     return (data.projects || []).filter((p) => p.category === catId);
   }
@@ -459,7 +469,7 @@
         .forEach((c) => {
           const count = byCategory(data, c.id).length;
           const a = el("a", "cat-card" + (count === 0 ? " is-empty" : ""));
-          a.href = (c.page || "design") + ".html#" + c.id;
+          a.href = catHref(c);
           a.innerHTML =
             '<div class="cat-ico">' + esc(c.icon || "\u2B50") + "</div>" +
             "<h3>" + esc(c.label.toLowerCase()) + "</h3>" +
@@ -552,20 +562,85 @@
     renderSocials(data);
   }
 
-  /* ---------- nav (mobile toggle + active link) ---------- */
-  function initNav() {
-    const toggle = $(".nav-toggle");
+  /* ---------- category page (generic, one template for every category) ---------- */
+  function renderCategoryPage(data) {
+    const host = $("#category-body");
+    if (!host) return;
+    const cats = data.categories || [];
+    const id = getParam("cat");
+    const c = cats.find((x) => x.id === id);
+    const eyebrow = $("#cat-eyebrow"), title = $("#cat-title"), lead = $("#cat-lead");
+
+    if (!c) {
+      document.title = "Not found — indieZAM";
+      if (eyebrow) eyebrow.textContent = "hmm";
+      if (title) title.textContent = "category not found";
+      if (lead) lead.textContent = "That category doesn't exist (yet). Pick one below:";
+      host.innerHTML = "";
+      const grid = el("div", "cat-grid");
+      cats.filter((x) => x.home !== false).forEach((cc) => {
+        const a = el("a", "cat-card" + (byCategory(data, cc.id).length ? "" : " is-empty"));
+        a.href = catHref(cc);
+        a.innerHTML =
+          '<div class="cat-ico">' + esc(cc.icon || "\u2B50") + "</div>" +
+          "<h3>" + esc((cc.label || "").toLowerCase()) + "</h3>" +
+          "<p>" + esc(cc.blurb || "") + "</p>";
+        grid.appendChild(a);
+      });
+      host.appendChild(grid);
+      renderSocials(data);
+      return;
+    }
+
+    document.title = c.label + " — indieZAM";
+    if (eyebrow) eyebrow.textContent = (c.label || "").toLowerCase();
+    if (title) title.textContent = (c.label || "").toLowerCase();
+    if (lead) lead.textContent = hasText(c.longBlurb) ? c.longBlurb : (c.blurb || "");
+
+    const items = byCategory(data, c.id);
+    host.innerHTML = "";
+    if (!items.length) {
+      host.appendChild(underConstruction(c.label));
+      renderSocials(data);
+      return;
+    }
+    if (catLayout(c) === "showcase") {
+      const wrap = el("div", "showcase");
+      items.forEach((p) => wrap.appendChild(showCard(p)));
+      host.appendChild(wrap);
+    } else {
+      const grid = el("div", "work-grid");
+      items.forEach((p) => grid.appendChild(workCard(p)));
+      host.appendChild(grid);
+    }
+    renderSocials(data);
+  }
+
+  /* ---------- nav (data-driven: one link per category) ---------- */
+  function buildNav(data) {
     const links = $(".nav-links");
+    const page = document.body.getAttribute("data-page");
+    const curCat = getParam("cat");
+    if (links) {
+      const parts = [];
+      parts.push('<li><a href="index.html"' + (page === "home" ? ' class="active"' : "") + ">home</a></li>");
+      (data.categories || []).forEach((c) => {
+        const active = page === "category" && curCat === c.id ? ' class="active"' : "";
+        parts.push('<li><a href="' + catHref(c) + '"' + active + ">" + esc((c.label || "").toLowerCase()) + "</a></li>");
+      });
+      const aboutHref = page === "home" ? "#about" : "index.html#about";
+      parts.push('<li><a href="' + aboutHref + '">about</a></li>');
+      const email = (data.site && data.site.email) || "";
+      parts.push('<li class="nav-cta"><a class="btn btn--dark"' + (hasText(email) ? ' href="mailto:' + esc(email) + '"' : "") + ">email me <span class=\"arrow\">\u2197</span></a></li>");
+      links.innerHTML = parts.join("");
+    }
+    const toggle = $(".nav-toggle");
     if (toggle && links) {
-      toggle.addEventListener("click", () => links.classList.toggle("open"));
+      toggle.onclick = () => links.classList.toggle("open");
       links.querySelectorAll("a").forEach((a) =>
         a.addEventListener("click", () => links.classList.remove("open"))
       );
     }
-    const page = document.body.getAttribute("data-page");
-    document.querySelectorAll(".nav-links a[data-nav]").forEach((a) => {
-      if (a.getAttribute("data-nav") === page) a.classList.add("active");
-    });
   }
 
   /* ---------- boot ---------- */
@@ -580,7 +655,6 @@
   }
 
   async function boot() {
-    initNav();
     let data = window.PORTFOLIO_DATA || null;
     // Admin "live preview" mode: ?preview=1 renders the unsaved draft from localStorage.
     if (!data && /[?&]preview=1\b/.test(location.search)) {
@@ -602,8 +676,10 @@
       }
     }
     renderNavBrand(data);
+    buildNav(data);
     const page = document.body.getAttribute("data-page");
     if (page === "home") renderHome(data);
+    else if (page === "category") renderCategoryPage(data);
     else if (page === "games") renderGamesPage(data);
     else if (page === "design") renderDesignPage(data);
   }

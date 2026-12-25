@@ -3,56 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Games — indieZAM</title>
-  <meta name="description" content="Games by Azam Emkay (indieZAM) — full releases, prototypes and game-jam projects." />
+  <title>Redirecting… — indieZAM</title>
   <link rel="icon" href="assets/yamdev.png" />
-  <link rel="stylesheet" href="style.css" />
+  <meta http-equiv="refresh" content="0; url=category.html?cat=games" />
+  <script>location.replace("category.html?cat=games");</script>
+  <style>body{font-family:system-ui,sans-serif;padding:40px;}</style>
 </head>
-
-<body data-page="games">
-
-  <!-- ===== NAV ===== -->
-  <nav class="nav">
-    <div class="nav-inner">
-      <a class="nav-brand" href="index.html">
-        <img src="assets/logo.png" alt="indieZAM logo" />
-        <span data-brand-name>indieZAM</span>
-      </a>
-      <button class="nav-toggle" aria-label="Toggle menu">&#9776;</button>
-      <ul class="nav-links">
-        <li><a data-nav="home" href="index.html">home</a></li>
-        <li><a data-nav="games" href="games.html">games</a></li>
-        <li><a data-nav="design" href="design.html">design</a></li>
-        <li><a href="index.html#about">about</a></li>
-        <li class="nav-cta"><a class="btn btn--dark" data-email href="mailto:azamemkay127@gmail.com">email me <span class="arrow">&#8599;</span></a></li>
-      </ul>
-    </div>
-  </nav>
-
-  <!-- ===== PAGE HEADER ===== -->
-  <header class="page-head">
-    <div class="wrap">
-      <a class="btn btn--ghost back" href="index.html"><span class="arrow">&#8592;</span> back home</a>
-      <span class="eyebrow">games</span>
-      <h1 class="section-title">my games</h1>
-      <p class="section-sub" id="page-lead">Every game I've released, am currently developing, or have made for game jams.</p>
-    </div>
-  </header>
-
-  <!-- ===== GAMES LIST (rendered) ===== -->
-  <main class="section" style="padding-top:0">
-    <div class="wrap">
-      <div id="games-list"></div>
-    </div>
-  </main>
-
-  <!-- ===== FOOTER ===== -->
-  <footer>
-    <div class="fsocial" id="footer-social"></div>
-    <div>&copy; <span id="year">2026</span> indieZAM — Azam Emkay. Made with pixels &amp; apples.</div>
-  </footer>
-
-  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
-  <script src="js/site.js"></script>
+<body>
+  Redirecting to <a href="category.html?cat=games">the games page</a>…
 </body>
 </html>

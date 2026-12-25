@@ -44,7 +44,7 @@
     {
       "id": "games",
       "label": "Game projects",
-      "page": "games",
+      "layout": "showcase",
       "icon": "🎮",
       "blurb": "My own games: full releases, prototypes and game-jam builds.",
       "longBlurb": "Every game I've released, am currently developing, or have made for game jams.",
@@ -53,7 +53,7 @@
     {
       "id": "design",
       "label": "Design projects",
-      "page": "design",
+      "layout": "grid",
       "icon": "🎨",
       "blurb": "Branding, posters, motion graphics, packaging and logos.",
       "longBlurb": "Branding, event graphics, motion design, packaging and logo work.",
@@ -62,7 +62,7 @@
     {
       "id": "liveries",
       "label": "Liveries",
-      "page": "design",
+      "layout": "grid",
       "icon": "🏎",
       "blurb": "Car design liveries for sim-racing teams",
       "longBlurb": "",

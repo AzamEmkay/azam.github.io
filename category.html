@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>indieZAM</title>
+  <meta name="description" content="Project category — Azam Emkay (indieZAM)." />
+  <link rel="icon" href="assets/yamdev.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body data-page="category">
+
+  <!-- ===== NAV (built by site.js from categories) ===== -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="index.html">
+        <img src="assets/logo.png" alt="indieZAM logo" />
+        <span data-brand-name>indieZAM</span>
+      </a>
+      <button class="nav-toggle" aria-label="Toggle menu">&#9776;</button>
+      <ul class="nav-links">
+        <li><a href="index.html">home</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ===== PAGE HEADER ===== -->
+  <header class="page-head">
+    <div class="wrap">
+      <a class="btn btn--ghost back" href="index.html"><span class="arrow">&#8592;</span> back home</a>
+      <span class="eyebrow" id="cat-eyebrow">category</span>
+      <h1 class="section-title" id="cat-title">loading…</h1>
+      <p class="section-sub" id="cat-lead"></p>
+    </div>
+  </header>
+
+  <!-- ===== CATEGORY BODY (rendered) ===== -->
+  <main class="section" style="padding-top:40px">
+    <div class="wrap">
+      <div id="category-body"></div>
+    </div>
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    <div class="fsocial" id="footer-social"></div>
+    <div>&copy; <span id="year">2026</span> indieZAM — Azam Emkay. Made with pixels &amp; apples.</div>
+  </footer>
+
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+  <script src="js/site.js"></script>
+</body>
+</html>
