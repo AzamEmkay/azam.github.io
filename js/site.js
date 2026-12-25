@@ -491,8 +491,33 @@
       }
     });
 
+    wireAppleBonk();
+
     // footer socials
     renderSocials(data);
+  }
+
+  /* ---------- interactive hero apple (click = bonk + screen shake) ---------- */
+  function wireAppleBonk() {
+    const logo = $(".hero-logo");
+    if (!logo || logo._bonkWired) return;
+    logo._bonkWired = true;
+    logo.setAttribute("title", "give it a poke!");
+    const bonk = () => {
+      logo.classList.remove("bonk");
+      document.body.classList.remove("screen-shake");
+      void logo.offsetWidth; // force reflow so the animation restarts on rapid clicks
+      logo.classList.add("bonk");
+      document.body.classList.add("screen-shake");
+    };
+    logo.addEventListener("click", bonk);
+    logo.addEventListener("animationend", (e) => {
+      if (e.animationName === "apple-bonk") logo.classList.remove("bonk");
+    });
+    document.body.addEventListener("animationend", (e) => {
+      if (e.target === document.body && e.animationName === "screen-shake")
+        document.body.classList.remove("screen-shake");
+    });
   }
 
   function renderSocials(data) {
