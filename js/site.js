@@ -1,0 +1,447 @@
+/* =========================================================================
+   indieZAM portfolio — front-end renderer
+   Reads /data/projects.json and builds the public pages.
+   Each page sets <body data-page="home|games|design">.
+   ========================================================================= */
+(function () {
+  "use strict";
+
+  const DATA_URL = "data/projects.json";
+
+  /* ---------- tiny helpers ---------- */
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const el = (tag, cls) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    return n;
+  };
+  const esc = (s) =>
+    String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+
+  const hasText = (s) => typeof s === "string" && s.trim().length > 0;
+
+  /* ---------- media ---------- */
+  function youTubeId(url) {
+    const m = String(url).match(
+      /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/
+    );
+    return m ? m[1] : null;
+  }
+  function vimeoId(url) {
+    const m = String(url).match(/vimeo\.com\/(?:video\/)?(\d+)/);
+    return m ? m[1] : null;
+  }
+  function isVideoFile(url) {
+    return /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(String(url));
+  }
+
+  /** Returns a thumbnail descriptor for a card. */
+  function thumbFor(p) {
+    if (hasText(p.image)) return { kind: "img", src: p.image };
+    if (hasText(p.media)) {
+      const yt = youTubeId(p.media);
+      if (yt) return { kind: "img", src: `https://img.youtube.com/vi/${yt}/hqdefault.jpg`, play: true };
+      if (isVideoFile(p.media)) return { kind: "video", src: p.media };
+      return { kind: "img", src: "", play: true };
+    }
+    return { kind: "none" };
+  }
+
+  /** Returns an embed node for a large showcase (video if available, else image). */
+  function embedFor(p) {
+    if (hasText(p.media)) {
+      const yt = youTubeId(p.media);
+      if (yt) {
+        const wrap = el("div");
+        wrap.style.cssText = "width:100%;height:100%;aspect-ratio:16/9;";
+        const f = el("iframe");
+        f.src = `https://www.youtube.com/embed/${yt}`;
+        f.title = p.title || "video";
+        f.loading = "lazy";
+        f.allow = "accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+        f.allowFullscreen = true;
+        f.style.cssText = "width:100%;height:100%;border:0;display:block;";
+        wrap.appendChild(f);
+        return wrap;
+      }
+      const vm = vimeoId(p.media);
+      if (vm) {
+        const f = el("iframe");
+        f.src = `https://player.vimeo.com/video/${vm}`;
+        f.loading = "lazy";
+        f.allow = "autoplay; fullscreen; picture-in-picture";
+        f.allowFullscreen = true;
+        f.style.cssText = "width:100%;height:100%;border:0;display:block;aspect-ratio:16/9;";
+        return f;
+      }
+      if (isVideoFile(p.media)) {
+        const v = el("video");
+        v.src = p.media;
+        v.controls = true;
+        if (hasText(p.image)) v.poster = p.image;
+        return v;
+      }
+    }
+    if (hasText(p.image)) {
+      const img = el("img");
+      img.src = p.image;
+      img.alt = p.title || "";
+      img.loading = "lazy";
+      return img;
+    }
+    const ph = el("div", "ph");
+    ph.textContent = "no preview yet";
+    return ph;
+  }
+
+  function thumbNode(p) {
+    const t = thumbFor(p);
+    const box = el("div", "work-thumb");
+    if (t.kind === "img" && hasText(t.src)) {
+      const img = el("img");
+      img.src = t.src;
+      img.alt = p.title || "";
+      img.loading = "lazy";
+      box.appendChild(img);
+    } else if (t.kind === "video") {
+      const v = el("video");
+      v.src = t.src;
+      v.muted = true;
+      v.playsInline = true;
+      box.appendChild(v);
+    } else {
+      const ph = el("div", "ph");
+      ph.textContent = "no preview yet";
+      box.appendChild(ph);
+    }
+    if (t.play) {
+      const play = el("div", "play");
+      play.textContent = "\u25B6";
+      box.appendChild(play);
+    }
+    return box;
+  }
+
+  /* ---------- builders ---------- */
+  function chips(tags) {
+    const c = el("div", "chips");
+    (tags || []).forEach((t) => {
+      const chip = el("span", "chip");
+      chip.textContent = t;
+      c.appendChild(chip);
+    });
+    return c;
+  }
+
+  function linkButtons(links, variant) {
+    const frag = document.createDocumentFragment();
+    (links || []).forEach((l) => {
+      if (!hasText(l.url) && !hasText(l.label)) return;
+      const a = el("a");
+      a.href = hasText(l.url) ? l.url : "#";
+      if (hasText(l.url)) {
+        a.target = "_blank";
+        a.rel = "noopener";
+      }
+      if (variant === "btn") {
+        a.className = "btn " + (l.secondary ? "btn--ghost" : "btn--dark");
+        a.innerHTML = esc(l.label) + ' <span class="arrow">\u2197</span>';
+      } else {
+        a.innerHTML = esc(l.label) + " \u2197";
+      }
+      frag.appendChild(a);
+    });
+    return frag;
+  }
+
+  function underConstruction(label) {
+    const d = el("div", "under");
+    d.innerHTML =
+      '<div class="uc-ico">\uD83C\uDF31</div>' +
+      "<h3>under construction</h3>" +
+      "<p>This part of the garden is still growing. New " +
+      esc(String(label).toLowerCase()) +
+      " work is on the way \u2014 check back soon!</p>" +
+      '<div class="uc-bar"><span></span></div>';
+    return d;
+  }
+
+  /* ---------- game showcase card ---------- */
+  function showCard(p) {
+    const card = el("article", "show-card");
+
+    const media = el("div", "show-media");
+    media.appendChild(embedFor(p));
+
+    const body = el("div", "show-body");
+    if ((p.tags || []).length) body.appendChild(chips(p.tags));
+
+    const h = el("h2");
+    h.textContent = (p.title || "untitled").toLowerCase();
+    body.appendChild(h);
+
+    if (hasText(p.status)) {
+      const st = el("div", "status-pill");
+      st.textContent = p.status;
+      body.appendChild(st);
+    }
+    if (hasText(p.description)) {
+      const desc = el("p");
+      desc.textContent = p.description;
+      body.appendChild(desc);
+    }
+    if ((p.links || []).length) {
+      const btns = el("div", "btns");
+      btns.appendChild(linkButtons(p.links, "btn"));
+      body.appendChild(btns);
+    }
+
+    card.appendChild(media);
+    card.appendChild(body);
+    return card;
+  }
+
+  /* ---------- design work card ---------- */
+  function workCard(p) {
+    const card = el("article", "work-card");
+    card.appendChild(thumbNode(p));
+
+    const body = el("div", "work-body");
+    const h = el("h3");
+    h.textContent = (p.title || "untitled").toLowerCase();
+    body.appendChild(h);
+
+    const metaBits = [];
+    if (hasText(p.status)) metaBits.push(p.status);
+    if (hasText(p.year)) metaBits.push(p.year);
+    if (hasText(p.description)) {
+      const desc = el("p");
+      desc.textContent = p.description;
+      body.appendChild(desc);
+    } else if (metaBits.length) {
+      const desc = el("p");
+      desc.textContent = metaBits.join(" \u00B7 ");
+      body.appendChild(desc);
+    }
+
+    if ((p.tags || []).length) {
+      const t = el("div", "work-tags");
+      t.appendChild(chips(p.tags));
+      body.appendChild(t);
+    }
+    if ((p.links || []).length) {
+      const lk = el("div", "work-links");
+      lk.appendChild(linkButtons(p.links));
+      body.appendChild(lk);
+    }
+    card.appendChild(body);
+    return card;
+  }
+
+  /* ---------- page renderers ---------- */
+  function byCategory(data, catId) {
+    return (data.projects || []).filter((p) => p.category === catId);
+  }
+
+  function renderNavBrand(data) {
+    document.querySelectorAll("[data-brand-name]").forEach((n) => {
+      n.textContent = data.site.handle || data.site.name;
+    });
+  }
+
+  function renderHome(data) {
+    const s = data.site;
+    const setText = (sel, val) => {
+      const n = $(sel);
+      if (n && hasText(val)) n.textContent = val;
+    };
+
+    const h1 = $("#hero-title");
+    if (h1) h1.innerHTML = "hey, i'm " + esc((s.firstName || s.name || "azam").toLowerCase()) + '<span class="dot">.</span>';
+    setText("#hero-tag", s.tagline);
+    const bubble = $("#hero-bubble");
+    if (bubble && hasText(s.heroBubble)) bubble.textContent = s.heroBubble;
+
+    // about
+    const at = $("#about-text");
+    if (at) {
+      at.innerHTML = "";
+      (s.about || []).forEach((para) => {
+        const p = el("p");
+        p.textContent = para;
+        at.appendChild(p);
+      });
+    }
+    const stats = $("#about-stats");
+    if (stats) {
+      stats.innerHTML = "";
+      (s.stats || []).forEach((st) => {
+        const row = el("div", "stat");
+        row.innerHTML = "<b>" + esc(st.value) + "</b><span>" + esc(st.label) + "</span>";
+        stats.appendChild(row);
+      });
+    }
+
+    // category cards
+    const grid = $("#cat-grid");
+    if (grid) {
+      grid.innerHTML = "";
+      (data.categories || [])
+        .filter((c) => c.home !== false)
+        .forEach((c) => {
+          const count = byCategory(data, c.id).length;
+          const a = el("a", "cat-card" + (count === 0 ? " is-empty" : ""));
+          a.href = (c.page || "design") + ".html#" + c.id;
+          a.innerHTML =
+            '<div class="cat-ico">' + esc(c.icon || "\u2B50") + "</div>" +
+            "<h3>" + esc(c.label.toLowerCase()) + "</h3>" +
+            "<p>" + esc(c.blurb || "") + "</p>" +
+            '<div class="cat-meta">' +
+            '<span class="cat-count">' +
+            (count === 0 ? "under construction" : count + (count === 1 ? " project" : " projects")) +
+            "</span>" +
+            '<span class="cat-go">view \u2192</span>' +
+            "</div>";
+          grid.appendChild(a);
+        });
+    }
+
+    // contact email
+    document.querySelectorAll("[data-email]").forEach((a) => {
+      if (hasText(s.email)) {
+        a.href = "mailto:" + s.email;
+      }
+    });
+
+    // footer socials
+    renderSocials(data);
+  }
+
+  function renderSocials(data) {
+    const box = $("#footer-social");
+    if (!box) return;
+    box.innerHTML = "";
+    (data.site.socials || [])
+      .filter((x) => hasText(x.url))
+      .forEach((x) => {
+        const a = el("a");
+        a.href = x.url;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.textContent = x.label;
+        box.appendChild(a);
+      });
+  }
+
+  function renderGamesPage(data) {
+    const host = $("#games-list");
+    if (!host) return;
+    const cat = (data.categories || []).find((c) => c.id === "games");
+    const lead = $("#page-lead");
+    if (lead && cat && hasText(cat.longBlurb)) lead.textContent = cat.longBlurb;
+
+    const items = byCategory(data, "games");
+    host.innerHTML = "";
+    if (!items.length) {
+      host.appendChild(underConstruction("game"));
+      return;
+    }
+    const wrap = el("div", "showcase");
+    items.forEach((p) => wrap.appendChild(showCard(p)));
+    host.appendChild(wrap);
+    renderSocials(data);
+  }
+
+  function renderDesignPage(data) {
+    const host = $("#design-sections");
+    if (!host) return;
+    host.innerHTML = "";
+    const cats = (data.categories || []).filter((c) => c.page === "design");
+    cats.forEach((c) => {
+      const section = el("section", "cat-section");
+      section.id = c.id;
+
+      const head = el("div", "cat-head");
+      head.innerHTML =
+        "<div><h2>" + esc(c.label.toLowerCase()) + "</h2>" +
+        (hasText(c.longBlurb) ? "<p>" + esc(c.longBlurb) + "</p>" : "") +
+        "</div>";
+      section.appendChild(head);
+
+      const items = byCategory(data, c.id);
+      if (!items.length) {
+        section.appendChild(underConstruction(c.label));
+      } else {
+        const grid = el("div", "work-grid");
+        items.forEach((p) => grid.appendChild(workCard(p)));
+        section.appendChild(grid);
+      }
+      host.appendChild(section);
+    });
+    renderSocials(data);
+  }
+
+  /* ---------- nav (mobile toggle + active link) ---------- */
+  function initNav() {
+    const toggle = $(".nav-toggle");
+    const links = $(".nav-links");
+    if (toggle && links) {
+      toggle.addEventListener("click", () => links.classList.toggle("open"));
+      links.querySelectorAll("a").forEach((a) =>
+        a.addEventListener("click", () => links.classList.remove("open"))
+      );
+    }
+    const page = document.body.getAttribute("data-page");
+    document.querySelectorAll(".nav-links a[data-nav]").forEach((a) => {
+      if (a.getAttribute("data-nav") === page) a.classList.add("active");
+    });
+  }
+
+  /* ---------- boot ---------- */
+  function showError(msg) {
+    const banner = el("div");
+    banner.style.cssText =
+      "position:fixed;left:16px;right:16px;bottom:16px;z-index:999;background:#fff3f3;" +
+      "border:3px solid #a33;border-radius:12px;padding:14px 18px;font-family:var(--font-body);" +
+      "color:#a33;box-shadow:4px 4px 0 #a33;max-width:720px;margin:auto;font-size:14px;";
+    banner.textContent = msg;
+    document.body.appendChild(banner);
+  }
+
+  async function boot() {
+    initNav();
+    let data = window.PORTFOLIO_DATA || null;
+    // Admin "live preview" mode: ?preview=1 renders the unsaved draft from localStorage.
+    if (!data && /[?&]preview=1\b/.test(location.search)) {
+      try {
+        const draft = localStorage.getItem("indiezam_portfolio_draft");
+        if (draft) data = JSON.parse(draft);
+      } catch (e) { /* ignore */ }
+    }
+    if (!data) {
+      try {
+        const res = await fetch(DATA_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        data = await res.json();
+      } catch (e) {
+        showError(
+          "Couldn't load project data (" + e.message + "). If you opened this file directly, run it through a web server or GitHub Pages."
+        );
+        return;
+      }
+    }
+    renderNavBrand(data);
+    const page = document.body.getAttribute("data-page");
+    if (page === "home") renderHome(data);
+    else if (page === "games") renderGamesPage(data);
+    else if (page === "design") renderDesignPage(data);
+  }
+
+  if (document.readyState === "loading")
+    document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();

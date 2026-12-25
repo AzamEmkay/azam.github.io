@@ -1,116 +1,64 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Design | Indiezam</title>
-
-<link rel="stylesheet" href="style.css">
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Design — indieZAM</title>
+  <meta name="description" content="Design work by Azam Emkay (indieZAM) — motion graphics, event graphics, car liveries and design works." />
+  <link rel="icon" href="assets/yamdev.png" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 
-<body>
+<body data-page="design">
 
-<header class="page-header">
-
-<h1>Design</h1>
-
-<p>
-A collection of branding, motorsport graphics and event work.
-</p>
-
-<a href="index.html" class="button">← Back Home</a>
-
-</header>
-
-
-<!-- ============================ -->
-<!-- Branding -->
-<!-- ============================ -->
-
-<section>
-
-<h2>Branding Projects</h2>
-
-<div class="project-grid">
-
-    <div class="design-card">
-
-        <img src="assets/branding/project1.jpg">
-
-        <h3>Project Name</h3>
-
-        <p>
-            Short description.
-        </p>
-
+  <!-- ===== NAV ===== -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="index.html">
+        <img src="assets/logo.png" alt="indieZAM logo" />
+        <span data-brand-name>indieZAM</span>
+      </a>
+      <button class="nav-toggle" aria-label="Toggle menu">&#9776;</button>
+      <ul class="nav-links">
+        <li><a data-nav="home" href="index.html">home</a></li>
+        <li><a data-nav="games" href="games.html">games</a></li>
+        <li><a data-nav="design" href="design.html">design</a></li>
+        <li><a href="index.html#about">about</a></li>
+        <li class="nav-cta"><a class="btn btn--dark" data-email href="mailto:azamemkay127@gmail.com">email me <span class="arrow">&#8599;</span></a></li>
+      </ul>
     </div>
+  </nav>
 
-    <!-- Copy this card -->
-
-</div>
-
-</section>
-
-
-
-<!-- ============================ -->
-<!-- Event Graphics -->
-<!-- ============================ -->
-
-<section>
-
-<h2>Event Projects</h2>
-
-<div class="project-grid">
-
-    <div class="design-card">
-
-        <img src="assets/events/project1.jpg">
-
-        <h3>Project Name</h3>
-
-        <p>
-            Short description.
-        </p>
-
+  <!-- ===== PAGE HEADER ===== -->
+  <header class="page-head">
+    <div class="wrap">
+      <a class="btn btn--ghost back" href="index.html"><span class="arrow">&#8592;</span> back home</a>
+      <span class="eyebrow">design</span>
+      <h1 class="section-title">design work</h1>
+      <p class="section-sub">Motion graphics, event branding, car liveries and simple design pieces — jump to a section below.</p>
+      <div class="chips" style="margin-top:4px">
+        <a class="chip" href="#motion">motion graphics</a>
+        <a class="chip" href="#events">event graphics</a>
+        <a class="chip" href="#liveries">car liveries</a>
+        <a class="chip" href="#design">design works</a>
+      </div>
     </div>
+  </header>
 
-</div>
-
-</section>
-
-
-
-<!-- ============================ -->
-<!-- Livery Designs -->
-<!-- ============================ -->
-
-<section>
-
-<h2>Livery Designs</h2>
-
-<div class="project-grid">
-
-    <div class="design-card">
-
-        <img src="assets/liveries/project1.jpg">
-
-        <h3>Project Name</h3>
-
-        <p>
-            Porsche GT3 R
-        </p>
-
+  <!-- ===== DESIGN SECTIONS (rendered) ===== -->
+  <main class="section" style="padding-top:40px">
+    <div class="wrap">
+      <div id="design-sections"></div>
     </div>
+  </main>
 
-</div>
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    <div class="fsocial" id="footer-social"></div>
+    <div>&copy; <span id="year">2026</span> indieZAM — Azam Emkay. Made with pixels &amp; apples.</div>
+  </footer>
 
-</section>
-
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+  <script src="js/site.js"></script>
 </body>
 </html>
