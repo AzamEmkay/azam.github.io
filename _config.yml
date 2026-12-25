@@ -1,0 +1,6 @@
+# GitHub Pages settings: keep the admin and local tools off the public site.
+# (They are still visible in the repository itself.)
+exclude:
+  - admin.html
+  - tools/
+  - start-admin.bat

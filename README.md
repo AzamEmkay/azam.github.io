@@ -20,13 +20,12 @@ Empty categories automatically show an **"under construction"** block.
 
 ## Adding projects (the backdoor)
 
-1. Open `admin.html` in your browser.
-   - Live site: `https://azam.github.io/admin.html`
-   - Locally: run a server in this folder (`python -m http.server`) and open
-     `http://localhost:8000/admin.html`. (Opening the file directly with
-     `file://` won't work — the browser blocks loading the JSON.)
-2. Enter the passphrase. **Default: `********`** — change it at the top of
-   `admin.html` (`const ADMIN_PASS = "..."`). Note this is a convenience lock,
+1. The admin runs on your computer only (`_config.yml` leaves it off the live
+   site). In this folder run `python tools/serve.py` and open
+   `http://localhost:8000/admin.html`. (Opening the file directly with
+   `file://` won't work — the browser blocks loading the JSON.)
+2. Enter the passphrase. **Default: `********`** — change it with
+   `python tools/set_password.py`. Note this is a convenience lock,
    not real security: no one can publish changes without access to this repo.
 3. Add / edit / reorder projects, categories and your profile. Changes are
    auto-saved in your browser as you go, and **Live preview** shows them.

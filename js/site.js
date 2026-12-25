@@ -120,7 +120,7 @@
 
   function thumbNode(p) {
     const t = thumbFor(p);
-    const box = el("div", "work-thumb");
+    const box = el("div", "work-thumb" + (p.fit === "contain" ? " work-thumb--fit" : ""));
     if (t.kind === "img" && hasText(t.src)) {
       const img = el("img");
       img.src = t.src;
@@ -458,6 +458,18 @@
         row.innerHTML = "<b>" + esc(st.value) + "</b><span>" + esc(st.label) + "</span>";
         stats.appendChild(row);
       });
+    }
+
+    // featured row: first three featured projects that have a picture
+    const featured = $("#featured-grid");
+    if (featured) {
+      const items = (data.projects || [])
+        .filter((p) => p.featured && thumbFor(p).kind !== "none" &&
+          (data.categories || []).some((c) => c.id === p.category))
+        .slice(0, 3);
+      featured.innerHTML = "";
+      items.forEach((p) => featured.appendChild(workCard(p)));
+      $("#featured").hidden = !items.length;
     }
 
     // category cards

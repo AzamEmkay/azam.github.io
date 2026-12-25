@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""Local preview server for the portfolio.
+
+Run:   python tools/serve.py          then open http://localhost:8000
+
+Works like `python -m http.server`, plus one extra: images uploaded in
+admin.html are saved into assets/work/ instead of being embedded in
+projects.json. Listens on this computer only.
+"""
+import base64
+import hashlib
+import json
+import re
+import sys
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "assets" / "work"
+DATA_URI = re.compile(r"^data:image/(jpeg|png|gif|webp);base64,(.+)$", re.S)
+EXT = {"jpeg": "jpg", "png": "png", "gif": "gif", "webp": "webp"}
+MAX_BYTES = 30 * 1024 * 1024
+
+
+class Handler(SimpleHTTPRequestHandler):
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
+    def do_POST(self):
+        port = self.server.server_address[1]
+        local = {f"localhost:{port}", f"127.0.0.1:{port}"}
+        # The custom header and Host check stop other websites from writing files.
+        if self.path != "/api/upload":
+            return self.send_error(404)
+        if self.headers.get("Host") not in local or self.headers.get("X-Admin") != "1":
+            return self.send_error(403)
+        try:
+            length = int(self.headers.get("Content-Length", 0))
+            if not 0 < length <= MAX_BYTES:
+                return self.send_error(413)
+            body = json.loads(self.rfile.read(length))
+            match = DATA_URI.match(body["dataUrl"])
+            blob = base64.b64decode(match.group(2), validate=True)
+            name = re.sub(r"[^A-Za-z0-9_-]+", "-", str(body.get("name") or "upload"))[:60]
+        except (ValueError, KeyError, TypeError, AttributeError):
+            return self.send_error(400)
+
+        OUT.mkdir(parents=True, exist_ok=True)
+        path = OUT / f"{name}-{hashlib.sha1(blob).hexdigest()[:8]}.{EXT[match.group(1)]}"
+        path.write_bytes(blob)
+
+        reply = json.dumps({"path": path.relative_to(ROOT).as_posix()}).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(reply)))
+        self.end_headers()
+        self.wfile.write(reply)
+
+
+if __name__ == "__main__":
+    port = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
+    server = ThreadingHTTPServer(("127.0.0.1", port), partial(Handler, directory=str(ROOT)))
+    print(f"Serving {ROOT} at http://localhost:{port}  (Ctrl+C to stop)")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass

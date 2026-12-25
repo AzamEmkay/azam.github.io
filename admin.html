@@ -194,11 +194,13 @@
   <script>
   /* =======================================================================
      CONFIG
-     Change the passphrase below. (Note: this is a static site, so this gate
-     is a convenience lock, not real security. Nobody can publish changes
-     without access to your GitHub repo anyway.)
+     Change the passphrase with:  python tools/set_password.py
+     (Note: this is a static site, so this gate is a convenience lock, not
+     real security. Nobody can publish changes without access to your GitHub
+     repo anyway.)
      ======================================================================= */
-  const ADMIN_PASS = "greenapple";
+  const ADMIN_SALT = "af4ae6cb6720ac9f260338382ff2c866";
+  const ADMIN_HASH = "9a1a2f09bb078d52336fe9ec80361f23ba807ac30d3e16b57073681a714d44b3";
   const STORAGE_KEY = "indiezam_portfolio_draft";
   const DATA_URL = "data/projects.json";
   const IMG_MAX = 1600;        // px — longest edge after auto-resize
@@ -207,9 +209,15 @@
   /* ---------- gate ---------- */
   const gate = document.getElementById("gate");
   const app = document.getElementById("app");
-  function tryUnlock() {
+  const toHex = (buf) => Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
+  async function hashPass(text) {
+    const salt = new Uint8Array(ADMIN_SALT.match(/../g).map((h) => parseInt(h, 16)));
+    const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(text), "PBKDF2", false, ["deriveBits"]);
+    return toHex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: 600000 }, key, 256));
+  }
+  async function tryUnlock() {
     const v = document.getElementById("gate-pass").value;
-    if (v === ADMIN_PASS) {
+    if ((await hashPass(v)) === ADMIN_HASH) {
       sessionStorage.setItem("iz_admin_ok", "1");
       gate.classList.add("hidden");
       app.classList.remove("hidden");
@@ -220,16 +228,13 @@
   }
   document.getElementById("gate-btn").addEventListener("click", tryUnlock);
   document.getElementById("gate-pass").addEventListener("keydown", (e) => { if (e.key === "Enter") tryUnlock(); });
-  if (sessionStorage.getItem("iz_admin_ok") === "1") {
-    gate.classList.add("hidden"); app.classList.remove("hidden");
-  }
 
   /* ---------- state ---------- */
   let DB = null;
   let selectedId = null;
 
   const uid = () => "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  const esc = (s) => String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  const esc = (s) => String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 
   function toast(msg) {
     const t = document.getElementById("toast");
@@ -250,8 +255,12 @@
     return await res.json();
   }
   function save() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(DB));
-    markSaved();
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(DB));
+      markSaved();
+    } catch (e) {
+      document.getElementById("save-state").textContent = "NOT saved in browser (data too large) \u2014 export before closing";
+    }
     refreshJsonOut();
   }
   function normalize(db) {
@@ -379,6 +388,8 @@
       "<label class='fld'>tags<span class='hint'>comma-separated, e.g. Poster, Logo, 2026</span>" +
         "<input type='text' id='f-tags' value='" + esc((p.tags || []).join(", ")) + "'></label>" +
 
+      "<label class='fld'><span class='inline'><input type='checkbox' id='f-fit'" + (p.fit === "contain" ? " checked" : "") + "> show the whole image on its card (for logos)</span></label>" +
+
       "<label class='fld'>image<span class='hint'>upload a file (embedded automatically) or paste a path/URL below</span></label>" +
       "<input type='file' id='f-imgfile' accept='image/*' class='mediafile'>" +
       "<div class='inline' style='margin:8px 0'><input type='checkbox' id='f-resize' checked> auto-resize large images (recommended)</div>" +
@@ -416,6 +427,7 @@
     document.getElementById("f-cat").addEventListener("change", (e) => { p.category = e.target.value; save(); renderProjectList(); });
     document.getElementById("f-featured").addEventListener("change", (e) => { p.featured = e.target.checked; save(); });
 
+    document.getElementById("f-fit").addEventListener("change", (e) => { p.fit = e.target.checked ? "contain" : ""; save(); });
     document.getElementById("f-imgfile").addEventListener("change", (e) => handleImage(e, p));
     document.getElementById("f-imgclear").addEventListener("click", () => { p.image = ""; document.getElementById("f-image").value = ""; save(); updateImgPrev(); });
 
@@ -495,13 +507,30 @@
     } catch (e) {}
     return false;
   }
-  function setImg(p, dataUrl) {
-    p.image = dataUrl;
-    document.getElementById("f-image").value = dataUrl.length > 60 ? "[embedded image]" : dataUrl;
-    save(); updateImgPrev();
-    const kb = Math.round(dataUrl.length / 1024);
-    if (kb > 1200) toast("Heads up: image is ~" + kb + "KB. Consider a smaller file or a path in assets/.");
-    else toast("Image embedded (~" + kb + "KB)");
+  // With tools/serve.py running, uploads are saved as files in assets/work/.
+  // Anywhere else (e.g. GitHub Pages) they are embedded in the JSON as before.
+  async function storeImage(dataUrl, name) {
+    try {
+      const res = await fetch("api/upload", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Admin": "1" },
+        body: JSON.stringify({ name, dataUrl })
+      });
+      if (res.ok) return (await res.json()).path;
+    } catch (e) { /* no upload server: fall through */ }
+    return dataUrl;
+  }
+  async function setImg(p, dataUrl) {
+    const src = await storeImage(dataUrl, p.id);
+    const embedded = src.startsWith("data:");
+    p.image = src;
+    save();
+    if (selectedId === p.id) {
+      document.getElementById("f-image").value = embedded ? "[embedded image]" : src;
+      updateImgPrev();
+    }
+    if (embedded) toast("Image embedded (~" + Math.round(src.length / 1024) + "KB). Run tools/serve.py to save files instead.");
+    else toast("Saved " + src);
   }
 
   /* ---------- gallery (multiple images / gifs) ---------- */
@@ -531,15 +560,16 @@
     if (!files.length) return;
     const doResize = document.getElementById("f-galresize").checked;
     p.gallery = p.gallery || [];
-    let big = 0;
+    let embedded = 0;
     for (const f of files) {
-      const url = await processImageFile(f, doResize);
-      if (url.length / 1024 > 1200) big++;
+      const url = await storeImage(await processImageFile(f, doResize), p.id);
+      if (url.startsWith("data:")) embedded++;
       p.gallery.push(url);
     }
     e.target.value = "";
-    save(); renderGallery(p);
-    toast(files.length + " image" + (files.length > 1 ? "s" : "") + " added" + (big ? " (" + big + " large — consider assets/ paths)" : ""));
+    save();
+    if (selectedId === p.id) renderGallery(p);
+    toast(files.length + " image" + (files.length > 1 ? "s" : "") + " added" + (embedded ? " (" + embedded + " embedded \u2014 run tools/serve.py to save files)" : ""));
   }
   function galSrc(item) { return typeof item === "string" ? item : (item && item.src) || ""; }
   function renderGallery(p) {
@@ -709,6 +739,12 @@
       };
       r.readAsText(f);
     });
+  }
+
+  // Already unlocked in this tab: skip the gate and load the data.
+  if (sessionStorage.getItem("iz_admin_ok") === "1") {
+    gate.classList.add("hidden"); app.classList.remove("hidden");
+    init();
   }
   </script>
 </body>
