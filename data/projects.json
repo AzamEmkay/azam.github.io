@@ -122,7 +122,8 @@
         "assets/work/bathurst-poster-b6bb4a20.jpg",
         "assets/work/bathurst-poster-f2fa230b.jpg"
       ],
-      "featured": true
+      "featured": true,
+      "fit": "contain"
     },
     {
       "id": "sense",
