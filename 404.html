@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Page not found — indieZAM</title>
+  <script>
+    // Old links to inner pages: drop the old /azam.github.io prefix.
+    var old = "/azam.github.io/";
+    if (location.pathname.indexOf(old) === 0) {
+      location.replace("/" + location.pathname.slice(old.length) + location.search + location.hash);
+    }
+  </script>
+</head>
+<body style="font-family:system-ui,sans-serif;padding:40px">
+  Page not found. <a href="/">Go to the portfolio</a>.
+</body>
+</html>
