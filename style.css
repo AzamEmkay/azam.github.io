@@ -172,15 +172,15 @@ h1,h2,h3{font-family:var(--font-display);font-weight:400;line-height:1.02;color:
     overflow:hidden;isolation:isolate;
 }
 /* floating pixel clouds */
-.cloud{position:absolute;background:var(--card-2);border:3px solid var(--ink);
-    border-radius:40px;opacity:.9;z-index:0;animation:drift 26s linear infinite;}
-.cloud::before,.cloud::after{content:"";position:absolute;background:var(--card-2);
-    border:3px solid var(--ink);border-radius:50%;}
-.cloud::before{width:46px;height:46px;top:-24px;left:22px;}
-.cloud::after{width:34px;height:34px;top:-16px;left:62px;}
-.cloud.c1{width:120px;height:34px;top:16%;left:8%;animation-duration:34s;}
-.cloud.c2{width:90px;height:28px;top:26%;right:12%;left:auto;animation-duration:42s;animation-direction:reverse;}
-.cloud.c3{width:150px;height:38px;top:12%;right:26%;left:auto;animation-duration:50s;}
+.cloud{position:absolute;z-index:0;opacity:.95;
+    background-repeat:no-repeat;background-position:center;background-size:contain;
+    image-rendering:pixelated;animation:drift 26s linear infinite;}
+.cloud.c1{width:200px;height:104px;top:14%;left:7%;
+    background-image:url("assets/Dithered/Cloud-5.png");animation-duration:40s;}
+.cloud.c2{width:150px;height:74px;top:24%;right:11%;left:auto;
+    background-image:url("assets/Dithered/Cloud-2.png");animation-duration:48s;animation-direction:reverse;}
+.cloud.c3{width:240px;height:65px;top:10%;right:24%;left:auto;
+    background-image:url("assets/Dithered/Cloud-7.png");animation-duration:56s;}
 @keyframes drift{0%{transform:translateX(-30px);}50%{transform:translateX(30px);}100%{transform:translateX(-30px);}}
 
 .hero-content{position:relative;z-index:2;max-width:860px;margin-bottom:40px;}
