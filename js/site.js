@@ -323,7 +323,7 @@
       stage.querySelectorAll(".lb-slide").forEach((n) => n.remove());
       const slide = el("div", "lb-slide");
       slide.appendChild(slideNodeFor(slides[idx], p.title, poster));
-      stage.insertBefore(slide, prev);
+      stage.insertBefore(slide, prev.parentNode === stage ? prev : null);
       counter.textContent = idx + 1 + " / " + slides.length;
       thumbs.querySelectorAll(".lb-thumb").forEach((t, j) =>
         t.classList.toggle("is-active", j === idx)
