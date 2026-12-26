@@ -5,6 +5,16 @@
     "firstName": "azam",
     "tagline": "Freelance graphic designer, video editor & indie game developer.",
     "heroBubble": "HELLO!",
+    "heroBubbles": [
+      "HELLO!",
+      "hi there!",
+      "welcome in!",
+      "nice to see you!",
+      "psst... poke the apple",
+      "made with pixels",
+      "stay a while!",
+      "howdy!"
+    ],
     "email": "azamemkay127@gmail.com",
     "about": [
       "Hi! I'm Azam - a designer and indie game developer who likes making things that feel good to look at and fun to use.",

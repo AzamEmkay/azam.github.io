@@ -719,6 +719,7 @@
     else if (page === "category") renderCategoryPage(data);
     else if (page === "games") renderGamesPage(data);
     else if (page === "design") renderDesignPage(data);
+    document.dispatchEvent(new CustomEvent("site:ready", { detail: data }));
   }
 
   if (document.readyState === "loading")

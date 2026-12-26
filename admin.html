@@ -61,13 +61,13 @@
 
     .thumb-prev{width:100%;aspect-ratio:4/3;border:2px solid var(--ink);border-radius:10px;overflow:hidden;
       background:var(--paper-2);display:flex;align-items:center;justify-content:center;margin-top:6px;}
-    .thumb-prev img,.thumb-prev video{width:100%;height:100%;object-fit:cover;}
+    .thumb-prev img,.thumb-prev video{width:100%;height:100%;object-fit:contain;}
     .thumb-prev .ph{font-family:var(--font-display);color:var(--muted);font-size:13px;}
     .mediafile{margin-top:8px;}
 
     .gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:8px;}
     .gal-item{position:relative;border:2px solid var(--ink);border-radius:9px;overflow:hidden;background:var(--paper-2);aspect-ratio:1/1;}
-    .gal-item img{width:100%;height:100%;object-fit:cover;display:block;}
+    .gal-item img{width:100%;height:100%;object-fit:contain;display:block;}
     .gal-item .gal-tools{position:absolute;inset:auto 0 0 0;display:flex;justify-content:center;gap:3px;padding:3px;background:rgba(24,38,17,.72);}
     .gal-item .gal-tools button{border:none;background:var(--card);border-radius:5px;width:22px;height:22px;cursor:pointer;font-size:12px;line-height:1;}
     .gal-item .gal-tools button:hover{background:var(--apple-300);}
@@ -388,7 +388,7 @@
       "<label class='fld'>tags<span class='hint'>comma-separated, e.g. Poster, Logo, 2026</span>" +
         "<input type='text' id='f-tags' value='" + esc((p.tags || []).join(", ")) + "'></label>" +
 
-      "<label class='fld'><span class='inline'><input type='checkbox' id='f-fit'" + (p.fit === "contain" ? " checked" : "") + "> show the whole image on its card (for logos)</span></label>" +
+      "<label class='fld'><span class='inline'><input type='checkbox' id='f-fit'" + (p.fit === "contain" ? " checked" : "") + "> white backdrop around the image (for logos)</span></label>" +
 
       "<label class='fld'>image<span class='hint'>upload a file (embedded automatically) or paste a path/URL below</span></label>" +
       "<input type='file' id='f-imgfile' accept='image/*' class='mediafile'>" +
@@ -613,7 +613,7 @@
       "</div>" +
       "<div class='row2'>" +
         "<label class='fld'>hero first name<span class='hint'>shown as “hey, i'm ___.”</span><input type='text' id='s-first' value='" + esc(s.firstName) + "'></label>" +
-        "<label class='fld'>hero speech bubble<input type='text' id='s-bubble' value='" + esc(s.heroBubble) + "'></label>" +
+        "<label class='fld'>hello bubble messages<span class='hint'>one per line, shown at random</span><textarea id='s-bubble'>" + esc((s.heroBubbles || [s.heroBubble]).filter(Boolean).join("\n")) + "</textarea></label>" +
       "</div>" +
       "<label class='fld'>tagline<input type='text' id='s-tag' value='" + esc(s.tagline) + "'></label>" +
       "<label class='fld'>email<input type='email' id='s-email' value='" + esc(s.email) + "'></label>" +
@@ -626,7 +626,7 @@
 
     const bindS = (id, key, t) => { const n = document.getElementById(id); n.addEventListener("input", () => { s[key] = t ? t(n.value) : n.value; save(); }); };
     bindS("s-name", "name"); bindS("s-handle", "handle"); bindS("s-first", "firstName");
-    bindS("s-bubble", "heroBubble"); bindS("s-tag", "tagline"); bindS("s-email", "email");
+    bindS("s-bubble", "heroBubbles", (v) => v.split("\n").map((x) => x.trim()).filter(Boolean)); bindS("s-tag", "tagline"); bindS("s-email", "email");
     bindS("s-about", "about", (v) => v.split("\n").map((x) => x.trim()).filter(Boolean));
 
     renderStats(); renderSocials();

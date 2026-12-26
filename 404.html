@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Page not found — indieZAM</title>
+  <meta name="robots" content="noindex" />
+  <title>404 — the apple fell | indieZAM</title>
   <script>
     // Old links to inner pages: drop the old /azam.github.io prefix.
     var old = "/azam.github.io/";
@@ -11,8 +12,104 @@
       location.replace("/" + location.pathname.slice(old.length) + location.search + location.hash);
     }
   </script>
+  <!-- Paths start with "/" because this page can be served at any depth. -->
+  <link rel="icon" href="/assets/yamdev.png" />
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    .lost{padding-top:40px;padding-bottom:80px;}
+    .digits{display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,28px);
+      font-family:var(--font-display);font-size:clamp(120px,28vw,260px);line-height:1;}
+    .slot{width:.62em;height:.62em;position:relative;z-index:3;}
+    #apple{width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer;
+      transform-origin:50% 100%;will-change:transform;-webkit-tap-highlight-color:transparent;}
+    #apple img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;pointer-events:none;}
+    .lost h1{font-size:clamp(34px,7vw,64px);margin:18px 0 8px;}
+    .lost p{max-width:36ch;margin:0 auto 24px;color:var(--ink-soft);font-size:22px;}
+  </style>
 </head>
-<body style="font-family:system-ui,sans-serif;padding:40px">
-  Page not found. <a href="/">Go to the portfolio</a>.
+<body>
+  <main class="hero">
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+    <div class="cloud c3"></div>
+
+    <div class="hero-content lost">
+      <div class="digits" aria-label="404">
+        <span aria-hidden="true">4</span>
+        <span class="slot"><button id="apple" aria-label="Toss the apple"><img src="/assets/logo.png" alt="" /></button></span>
+        <span aria-hidden="true">4</span>
+      </div>
+      <h1 id="title">hmm, nothing here.</h1>
+      <p id="line">This page isn't on the tree.</p>
+      <div class="hero-actions">
+        <a class="btn" href="/">take me home <span class="arrow">&#8594;</span></a>
+      </div>
+    </div>
+
+    <div class="hero-ground"></div>
+  </main>
+
+  <script>
+  (function () {
+    var apple = document.getElementById("apple");
+    var ground = document.querySelector(".hero-ground");
+    var title = document.getElementById("title");
+    var line = document.getElementById("line");
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    var y = 0, v = 0, spin = 0, squash = 0, last = 0, hits = 0, tosses = 0;
+    var mode = "float";
+
+    function floor() {
+      var slot = apple.parentNode.getBoundingClientRect();
+      return Math.max(0, ground.getBoundingClientRect().top - slot.bottom);
+    }
+    function shake() {
+      document.body.classList.remove("screen-shake");
+      void document.body.offsetWidth;
+      document.body.classList.add("screen-shake");
+    }
+    function tick(t) {
+      var dt = Math.min((t - last) / 1000 || 0, 0.033);
+      last = t;
+      if (mode === "float") {
+        y = Math.sin(t / 420) * 10;
+      } else if (mode === "fall") {
+        v += 2200 * dt;
+        y += v * dt;
+        spin += v * dt * 0.12;
+        var f = floor();
+        if (y >= f && v > 0) {
+          y = f;
+          squash = Math.min(v / 3200, 0.35);
+          if (++hits === 1) {
+            shake();
+            title.textContent = "bonk!";
+            line.textContent = "Gravity found this page before you did. Tap the apple to toss it back.";
+          }
+          v = -v * 0.5;
+          if (v > -90) { v = 0; mode = "rest"; spin = Math.round(spin / 360) * 360; }
+        }
+      } else {
+        y = floor();
+      }
+      squash *= Math.pow(0.001, dt);
+      apple.style.transform = "translateY(" + y + "px) scale(" + (1 + squash) + "," + (1 - squash) +
+        ") rotate(" + spin + "deg)";
+      requestAnimationFrame(tick);
+    }
+
+    apple.addEventListener("click", function () {
+      mode = "fall";
+      v = -900;
+      tosses++;
+      if (tosses === 5) title.textContent = "nice juggling.";
+      if (tosses === 10) line.textContent = "Ten tosses. The page is still missing.";
+    });
+
+    requestAnimationFrame(tick);
+    setTimeout(function () { if (mode === "float") mode = "fall"; }, 1600);
+  })();
+  </script>
 </body>
 </html>
